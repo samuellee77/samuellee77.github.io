@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio — Hsin-Yuan (Samuel) Lee</title>
-<meta name="description" content="Selected research capstones, applied machine-learning projects, and systems work by Hsin-Yuan (Samuel) Lee, spanning vision, language, and reinforcement learning.">
+<meta name="description" content="Selected research capstones, applied machine-learning projects, and systems work by Hsin-Yuan (Samuel) Lee, spanning vision, language, reinforcement learning, and specification analysis.">
 <link rel="canonical" href="https://samuellee77.github.io/portfolio.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hsin-Yuan (Samuel) Lee">
 <meta property="og:title" content="Portfolio — Hsin-Yuan (Samuel) Lee">
-<meta property="og:description" content="Research capstones, applied ML projects, and systems work spanning vision, language, and reinforcement learning.">
+<meta property="og:description" content="Research capstones, applied ML projects, and systems work spanning vision, language, reinforcement learning, and specification analysis.">
 <meta property="og:url" content="https://samuellee77.github.io/portfolio.html">
 <meta property="og:image" content="https://samuellee77.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Portfolio — Hsin-Yuan (Samuel) Lee">
-<meta name="twitter:description" content="Research capstones, applied ML projects, and systems work spanning vision, language, and reinforcement learning.">
+<meta name="twitter:description" content="Research capstones, applied ML projects, and systems work spanning vision, language, reinforcement learning, and specification analysis.">
 <meta name="twitter:image" content="https://samuellee77.github.io/assets/og-image.png">
 
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -50,8 +50,8 @@
   <div class="wrap wrap--wide" style="padding-top:64px;">
     <p class="eyebrow">Selected work</p>
     <h1 class="page-title">Portfolio</h1>
-    <p class="lede">Research capstones, applied ML projects, and systems work spanning vision,
-      language, and reinforcement learning.</p>
+    <p class="lede">Research capstones, applied ML projects, and systems work spanning vision, language,
+      reinforcement learning, and specification analysis.</p>
   </div>
 
   <div class="wrap wrap--wide" style="padding-bottom:80px;">
@@ -72,6 +72,26 @@
             <span class="tag">LLM agents</span>
             <span class="tag">Evolutionary search</span>
             <span class="tag">Computational biology</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="project-card" href="/projects/3gpp-cr-weakness-detection.html">
+        <img class="project-card__thumb" src="/images/3gpp-real-by-tier.svg" width="350" height="150"
+             style="object-fit:contain; padding:6px;"
+             alt="Bar chart of confirmed 3GPP specification weaknesses by impact tier"
+             loading="lazy" decoding="async">
+        <div>
+          <p class="project-card__date">December 2026 · UCLA CS 211</p>
+          <h2 class="project-card__title">Weakness Detection in 3GPP Change Requests</h2>
+          <p class="project-card__text">An LLM-judged pipeline, three deterministic checkers and manual
+            review, applied to weaknesses that change requests introduced into three 5G specifications.
+            377 of 395 confirmed weaknesses are still unfixed; unanimous verdicts across three LLM runs
+            held 90–100% of the time against 67% for split ones.</p>
+          <div class="project-card__tags">
+            <span class="tag">LLM evaluation</span>
+            <span class="tag">LLM-as-judge</span>
+            <span class="tag">Protocol security</span>
           </div>
         </div>
       </a>
@@ -151,64 +171,16 @@
         </div>
       </a>
 
-      <a class="project-card" href="/projects/league-analysis.html">
-        <img class="project-card__thumb" src="/images/worlds.webp" width="350" height="150"
-             alt="League of Legends Worlds 2022 broadcast stage"
-             loading="lazy" decoding="async">
-        <div>
-          <h2 class="project-card__title">League of Legends Pro Game Analysis</h2>
-          <p class="project-card__text">Analyzes 2022 pro LoL data on team wins by side and champion
-            picks/bans; finds a blue-side advantage.</p>
-          <div class="project-card__tags">
-            <span class="tag">Data analysis</span>
-            <span class="tag">Fairness</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="project-card" href="/projects/comparison-classifiers.html">
-        <img class="project-card__thumb" src="/images/algo_comparison.webp" width="350" height="150"
-             alt="Grouped bar chart comparing classifier accuracy across three UCI datasets"
-             loading="lazy" decoding="async">
-        <div>
-          <h2 class="project-card__title">Evaluating Classifier Performance Across Datasets</h2>
-          <p class="project-card__text">Random Forest, Logistic Regression, and SVM compared on
-            three UCI datasets under varying train-test partitions.</p>
-          <div class="project-card__tags">
-            <span class="tag">Classical ML</span>
-            <span class="tag">Benchmarking</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="project-card" href="/projects/obesity-classification.html">
-        <img class="project-card__thumb" src="/images/pca_accuracy.webp" width="350" height="150"
-             alt="Line chart of model accuracy against the number of retained principal components"
-             loading="lazy" decoding="async">
-        <div>
-          <h2 class="project-card__title">Classifying Obesity Levels with PCA and Random Forest</h2>
-          <p class="project-card__text">Tests whether PCA dimensionality reduction improves a
-            Random Forest classifier on UCI obesity-level data.</p>
-          <div class="project-card__tags">
-            <span class="tag">Classical ML</span>
-            <span class="tag">Dimensionality reduction</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="project-card project-card--no-thumb" href="/projects/face-mask-detection.html">
-        <div>
-          <h2 class="project-card__title">Face Mask Detection</h2>
-          <p class="project-card__text">A CNN plus Haar-cascade face detection pipeline that flags
-            whether a person is wearing a mask, served through Streamlit.</p>
-          <div class="project-card__tags">
-            <span class="tag">Computer vision</span>
-            <span class="tag">OpenCV</span>
-          </div>
-        </div>
-      </a>
-
     </div>
+
+    <h2 class="section-title" style="margin-top:64px;">Earlier coursework</h2>
+    <p class="lede" style="font-size:16.5px;">Smaller undergraduate course projects, kept for reference.</p>
+    <ul class="link-row" style="margin-top:18px;">
+      <li><a class="pill" href="/projects/league-analysis.html">League of Legends pro game analysis</a></li>
+      <li><a class="pill" href="/projects/comparison-classifiers.html">Classifier comparison across UCI datasets</a></li>
+      <li><a class="pill" href="/projects/obesity-classification.html">Obesity classification with PCA</a></li>
+      <li><a class="pill" href="/projects/face-mask-detection.html">Face mask detection</a></li>
+    </ul>
   </div>
 
 </main>

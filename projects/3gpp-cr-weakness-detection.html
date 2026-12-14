@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weakness Detection in 3GPP Change Requests — Hsin-Yuan (Samuel) Lee</title>
+<meta name="description" content="An LLM-judged pipeline that detects weaknesses introduced by 3GPP change requests into three 5G specifications (TS 38.321, TS 24.501, TS 33.501), with deterministic conflict checkers and manual validation.">
+<link rel="canonical" href="https://samuellee77.github.io/projects/3gpp-cr-weakness-detection.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hsin-Yuan (Samuel) Lee">
+<meta property="og:title" content="Weakness Detection in 3GPP Change Requests">
+<meta property="og:description" content="An LLM-judged pipeline for finding weaknesses that change requests introduced into three 5G specifications, with deterministic checkers and manual validation.">
+<meta property="og:url" content="https://samuellee77.github.io/projects/3gpp-cr-weakness-detection.html">
+<meta property="og:image" content="https://samuellee77.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Weakness Detection in 3GPP Change Requests">
+<meta name="twitter:description" content="An LLM-judged pipeline for finding weaknesses that change requests introduced into three 5G specifications.">
+<meta name="twitter:image" content="https://samuellee77.github.io/assets/og-image.png">
+
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#fbf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181612" media="(prefers-color-scheme: dark)">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="site-header__name" href="/">Samuel Lee</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/">About</a>
+    <a href="/portfolio.html" aria-current="page">Portfolio</a>
+    <a href="/publications.html">Publications</a>
+    <a href="/cv.html">CV</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap wrap--narrow" style="padding-top:56px; padding-bottom:80px;">
+
+    <a class="back-link" href="/portfolio.html">&larr; All projects</a>
+
+    <p class="eyebrow">December 2026 · UCLA CS 211</p>
+    <h1 class="page-title">Weakness Detection in 3GPP Change Requests</h1>
+    <p class="lede" style="margin-bottom:24px;">An LLM-judged pipeline that finds weaknesses which change
+      requests introduced into three 5G specifications, assigns each one an impact tier, and checks whether
+      a later revision ever fixed it.</p>
+
+    <ul class="meta-row"><li class="tag">LLM evaluation</li><li class="tag">LLM-as-judge</li><li class="tag">Protocol security</li></ul>
+    <div class="pub__links" style="margin:0 0 36px;"><a class="pill" href="https://github.com/samuellee77/3gpp-cr-weakness-detection">Code &amp; results (GitHub)</a></div>
+
+    <article class="prose">
+
+      <h2 id="problem">The problem</h2>
+      <p>5G specifications are not written once. They are amended by a stream of <strong>change requests</strong>
+      (CRs), each of which edits a few paragraphs of a document that runs to hundreds of pages. A CR that reads
+      perfectly well on its own can still contradict a requirement three sections away, leave a case
+      unhandled, or ask for a step that cannot actually be carried out. Nobody re-reads the whole
+      specification after every edit, so these weaknesses survive — sometimes across many releases.</p>
+      <p>This project asks whether that review can be mechanised. It covers three specifications with
+      different characters: <strong>TS 38.321</strong> (MAC layer), <strong>TS 24.501</strong> (NAS signalling), and
+      <strong>TS 33.501</strong> (security architecture).</p>
+      <p>Course project for <strong>CS 211 (Fall 2026)</strong> at UCLA, with Chonghyun Seo.</p>
+
+      <h2 id="approach">Approach</h2>
+      <p>The pipeline combines three independent sources of evidence, deliberately kept separate so that
+      their disagreements are informative:</p>
+      <ol>
+        <li><strong>An LLM judge with retrieved context.</strong> For each candidate weakness, the surrounding
+          specification text is retrieved — including cross-referenced sections — and the model is asked to
+          decide whether the weakness is real <em>and</em> whether the CR is what introduced it. Each candidate
+          is judged <strong>three times</strong> and resolved by majority vote, which turns run-to-run
+          self-consistency into a measurable signal rather than noise to be hidden.</li>
+        <li><strong>Three deterministic checkers.</strong> P1 looks for field and range conflicts, P2 for branch and
+          condition conflicts, and P3 for paired cancellation rules that list different MAC control elements.
+          These find few weaknesses, but they find them without a model, so they act as a control on the
+          judge rather than as a second opinion from the same source.</li>
+        <li><strong>Manual review.</strong> 146 verdicts were read by hand against the specification text, seeded
+          so that known weaknesses and both agreement levels are represented.</li>
+      </ol>
+      <p>Every confirmed weakness is then classified by a fixed decision tree, stopping at the first
+      &ldquo;yes&rdquo; — the same tree that is given to the model in its prompt, so the categories mean the
+      same thing to the judge and to the reviewer:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>If yes</th></tr></thead>
+        <tbody>
+          <tr><td>Do two explicit statements contradict each other?</td><td>A1 — conflicting requirements</td></tr>
+          <tr><td>Is a case missing, or can the text be read two ways?</td><td>A2 — missing or ambiguous</td></tr>
+          <tr><td>Is the procedure clear but a step cannot be carried out?</td><td>B1 — infeasible execution</td></tr>
+          <tr><td>Does it run but break another rule?</td><td>B2 — incorrect behaviour</td></tr>
+          <tr><td><em>none of the above</em></td><td>false positive</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Impact is graded on three tiers: <strong>tier 1</strong>, a security guarantee fails; <strong>tier 2</strong>, a
+      service fails or recovery is blocked; <strong>tier 3</strong>, resources, energy or latency are wasted.</p>
+
+      <h2 id="results">Results</h2>
+      <p>From 470 candidates, <strong>395 unique weaknesses</strong> survived adjudication. Most are ambiguities and
+      unhandled cases rather than outright contradictions, and the severe ones are rare and concentrated in
+      the security specification:</p>
+      <p><img src="/images/3gpp-real-by-tier.svg" width="760" height="288" loading="lazy" decoding="async"
+        alt="Bar chart of confirmed weaknesses by impact tier for each specification: 38.321 has 0 tier-1, 110 tier-2 and 152 tier-3; 24.501 has 2, 76 and 31; 33.501 has 4, 10 and 10."></p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Specification</th><th>Tier 1</th><th>Tier 2</th><th>Tier 3</th><th>Total</th><th>Still unfixed</th></tr></thead>
+        <tbody>
+          <tr><td>TS 38.321 (MAC)</td><td>0</td><td>110</td><td>152</td><td>262</td><td>254</td></tr>
+          <tr><td>TS 24.501 (NAS)</td><td>2</td><td>76</td><td>31</td><td>109</td><td>103</td></tr>
+          <tr><td>TS 33.501 (security)</td><td>4</td><td>10</td><td>10</td><td>24</td><td>20</td></tr>
+          <tr><td><strong>All</strong></td><td><strong>6</strong></td><td><strong>196</strong></td><td><strong>193</strong></td><td><strong>395</strong></td><td><strong>377</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The six tier-1 findings are the ones worth reading individually. They include a NAS rule that can
+      clear a still-valid slice rejection, a path in which NAS security configuration is applied before the
+      message authentication code is verified, and a CR that removed the receiving SEPP's obligation to
+      check that information elements were encrypted according to policy.</p>
+
+      <h3 id="fix-status">Almost nothing gets fixed</h3>
+      <p>Tracking each weakness forward through later CRs to the newest available version of each
+      specification, <strong>377 of 395 are still present</strong>. Only five are fully fixed.</p>
+      <p><img src="/images/3gpp-fix-status.svg" width="760" height="288" loading="lazy" decoding="async"
+        alt="Bar chart of fix status per specification: the overwhelming majority of confirmed weaknesses remain unfixed in the latest specification version."></p>
+
+      <h3 id="validation">Self-consistency predicts precision</h3>
+      <p>The most useful methodological result is about the judge, not the specifications. When the manual
+      review is split by how many of the three LLM runs agreed, the unanimous verdicts hold far better than
+      the split ones:</p>
+      <p><img src="/images/3gpp-precision.svg" width="760" height="392" loading="lazy" decoding="async"
+        alt="Bar chart of manual-check outcomes: 3-of-3 agreement held in 9 of 10 cases on 38.321 and 10 of 10 on 24.501, while 2-of-3 agreement held in only 4 of 6 cases on 38.321."></p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Group</th><th>Held</th><th>Checked</th><th>Rate</th></tr></thead>
+        <tbody>
+          <tr><td>38.321 sample, 3 of 3 runs agreed</td><td>9</td><td>10</td><td>90%</td></tr>
+          <tr><td>38.321 sample, 2 of 3 runs agreed</td><td>4</td><td>6</td><td>67%</td></tr>
+          <tr><td>24.501 sample, 3 of 3 runs agreed</td><td>10</td><td>10</td><td>100%</td></tr>
+          <tr><td>24.501 sample, 2 of 3 runs agreed</td><td>6</td><td>6</td><td>100%</td></tr>
+          <tr><td>33.501, every verdict checked</td><td>18</td><td>18</td><td>100%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Repeating the same judgement and keeping the disagreement rate is therefore worth its cost: it
+      gives a cheap triage signal for which verdicts a human needs to read first, without any labelled
+      ground truth to calibrate against.</p>
+      <p>The deterministic checkers tell a different story. Of the 395 confirmed weaknesses, the LLM found
+      389; P1, P2 and P3 together contributed six, of which only three were found by a checker alone. They
+      are not a competitive detector — but the ones they do find are found with no model in the loop, and
+      P1 and P3 both reproduce weaknesses that were known in advance, which is what makes them usable as a
+      sanity check on the pipeline.</p>
+
+      <h2 id="limitations">Limitations</h2>
+      <ul>
+        <li><strong>No ground truth.</strong> 146 of 470 verdicts were reviewed by hand. The precision estimates
+          above come from small seeded samples, not from a labelled corpus, and the confidence intervals on
+          a 10-item sample are wide.</li>
+        <li><strong>These are specification weaknesses, not vulnerabilities.</strong> Nothing here was shown to be
+          exploitable in a deployed network; a tier-1 finding means the specification text fails to
+          guarantee a security property, which is a different and weaker claim.</li>
+        <li><strong>Candidate-bound.</strong> The pipeline adjudicates a candidate list; it does not establish
+          recall over the full specifications.</li>
+        <li><strong>Severity skew.</strong> The large totals are dominated by tier-3 efficiency issues in the MAC
+          specification, where ambiguity is also cheapest to introduce.</li>
+      </ul>
+
+      <h2 id="code">Code</h2>
+      <p>The pipeline, every intermediate result, the three raw LLM runs, the manual review sheets and the
+      scripts that rebuild the tables and figures are on
+      <a href="https://github.com/samuellee77/3gpp-cr-weakness-detection">GitHub</a>. The final tables can be
+      regenerated from the committed results without an API key. The input specification snapshots and CR
+      documents were provided by the course and are not redistributed.</p>
+
+    </article>
+
+  </div>
+</main>
+
+<footer class="site-footer wrap--narrow">
+  <div>© 2026 Hsin-Yuan (Samuel) Lee</div>
+  <div class="site-footer__links">
+    <a href="mailto:hsl023@ucla.edu">hsl023@ucla.edu</a>
+    <a href="https://github.com/samuellee77">GitHub</a>
+    <a href="https://scholar.google.com/citations?user=2uWAf1gAAAAJ">Scholar</a>
+  </div>
+</footer>
+
+</body>
+</html>
